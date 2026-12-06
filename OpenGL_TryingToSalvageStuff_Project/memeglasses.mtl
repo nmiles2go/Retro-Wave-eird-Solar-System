@@ -1,0 +1,12 @@
+# Blender 4.0.1 MTL File: 'Sketchfab_2023_01_25_12_02_32.blend'
+# www.blender.org
+
+newmtl Shades
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd glassescolor.png
+map_Ns C:/meme_glass_rough.png

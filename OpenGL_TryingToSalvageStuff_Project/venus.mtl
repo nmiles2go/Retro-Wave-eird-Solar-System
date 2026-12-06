@@ -1,0 +1,12 @@
+# Blender 4.0.1 MTL File: 'None'
+# www.blender.org
+
+newmtl Material.019
+Ns 666.335815
+Ka 0.399361 0.399361 0.399361
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.250000
+d 1.000000
+illum 3
+map_Kd 8k_venus_surface.jpg
