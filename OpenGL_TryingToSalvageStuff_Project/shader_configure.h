@@ -1,5 +1,11 @@
 #pragma once // Instead of using include guards.
 
+
+#include <glad/glad.h>
+#include <fstream>
+#include <iostream>
+#include <string>
+
 class Shader
 {
 public:
@@ -47,8 +53,8 @@ public:
 		else
 			std::cout << "ERROR!... File: " << frag_path << " could not be opened.\n\n";
 
-		std::cout << vert_string << "\n\n"; // Output the shader files to display in the console window.
-		std::cout << frag_string << "\n\n";
+		// std::cout << vert_string << "\n\n"; // Output the shader files to display in the console window.
+		// std::cout << frag_string << "\n\n"; // (UPDATED: commented out, there are now 4 shader files and it floods the console.)
 
 		const char* vert_pointer = vert_string.c_str();
 		const char* frag_pointer = frag_string.c_str();
@@ -102,7 +108,7 @@ private:
 	{
 		int success;
 		int error_log_size;
-		char info_log[1000]; // 1000 characters max. Typically it's less than 500 even for multiple shader errors.
+		char info_log[1024]; // FIX: was 1000, but 1024 is passed to glGet...InfoLog() below, which could write past the end of the array. Typically it's less than 500 even for multiple shader errors.
 
 		if (name == "vert_shader" || name == "frag_shader")
 		{
