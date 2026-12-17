@@ -1,4 +1,17 @@
-#pragma once // Instead of using include guards.
+#pragma once
+
+// UPDATED: this header now includes what it uses, so it no longer depends on main.cpp including
+// things in exactly the right order first. (stb_image.h is still *implemented* in main.cpp.)
+#include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
+#include "stb_image.h"
+
+#include <iostream>
+#include <string>
+#include <vector>
 
 class Model
 {
@@ -9,23 +22,23 @@ private:
 
 	struct Mesh
 	{
-		unsigned int VAO, VBO1, VBO2, VBO3, EBO; // Buffer handles (Typically type: GLuint is used)
+		unsigned int VAO = 0, VBO1 = 0, VBO2 = 0, VBO3 = 0, EBO = 0; // Buffer handles (Typically type: GLuint is used). FIX: start at 0 (silences VS warning C26495).
 
 		std::vector<glm::vec3> vert_positions;
 		std::vector<glm::vec3> vert_normals;
 		std::vector<glm::vec2> tex_coords;
 		std::vector<unsigned int> vert_indices;
-		unsigned int tex_handle;
+		unsigned int tex_handle = 0; // FIX: start at 0 ("no texture"). Before, it held random garbage if a mesh had no image.
 	};
 
 	struct Texture
 	{
-		unsigned int textureID;
+		unsigned int textureID = 0; // FIX: start at 0 (silences VS warning C26495).
 		std::string image_name;
 	};
 
 public:
-	unsigned int num_meshes;
+	unsigned int num_meshes = 0; // FIX: was uninitialised. If a .obj failed to load, main.cpp looped a random number of times and crashed.
 	std::vector<Mesh> mesh_list;
 	std::vector<Texture> texture_list;
 
@@ -47,7 +60,7 @@ private:
 	void load_model()
 	{
 		if (!scene || !scene->mRootNode || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE)
-			std::cout << "Assimp importer.ReadFile (Error) -- " << importer.GetErrorString() << "\n";
+			std::cout << "Assimp importer.ReadFile (Error) -- " << importer.GetErrorString() << "\n"; // num_meshes stays 0, so nothing is drawn.
 		else
 		{
 			num_meshes = scene->mNumMeshes;
@@ -322,6 +335,10 @@ private:
 
 	void set_buffer_data(unsigned int index)
 	{
+		// FIX: &vector[0] on an empty vector is undefined behaviour (it can crash), so skip empty meshes.
+		if (mesh_list[index].vert_positions.empty() || mesh_list[index].vert_indices.empty())
+			return;
+
 		glGenVertexArrays(1, &mesh_list[index].VAO);
 		glGenBuffers(1, &mesh_list[index].VBO1); // Alternative to using 3 separate VBOs, instead use only 1 VBO and set glVertexAttribPointer's offset...
 		glGenBuffers(1, &mesh_list[index].VBO2); // like was done in tutorial 3... Orbiting spinning cubes.
@@ -374,8 +391,8 @@ private:
 	{
 		// stbi_set_flip_vertically_on_load(1); // Call this function if the image is upside-down.		
 
-		std::size_t position = file_name.find_last_of("\\");
-		file_name =  file_name.substr(position + 1);
+		std::size_t position = file_name.find_last_of("\\/"); // UPDATED: strip folders written with \ (Windows) or / (Linux/Blender).
+		file_name =  file_name.substr(position + 1);       // So textures must be in the working folder (in Visual Studio that is the project folder by default).
 
 		int width, height, num_components;
 		unsigned char* image_data = stbi_load(file_name.c_str(), &width, &height, &num_components, 0);
